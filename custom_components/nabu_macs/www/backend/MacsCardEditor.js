@@ -3,7 +3,11 @@ import {VOICE_PIPELINE_ID} from './voiceScope.js';
 import { DEFAULTS } from "../shared/constants.js";
 import { getComboboxItems } from "./editorOptions.js";
 import { normalizeVisualConfig } from "../shared/visualConfig.js";
-import { cleanCardConfig } from "../shared/configCodec.js";
+// Static imports do not inherit ?v from this module's URL.
+const configCodecUrl = new URL("../shared/configCodec.js", import.meta.url);
+const codecVersion = window.__NABU_MACS_VERSION__ || new URL(import.meta.url).searchParams.get("v");
+if (codecVersion) configCodecUrl.searchParams.set("v", codecVersion);
+const { cleanCardConfig } = await import(configCodecUrl.href);
 
 // Resolve this backend module against this file, not against an import helper
 // in frontend/scripts (which may itself be held in an older module cache).

@@ -1,7 +1,7 @@
-# HACS kiadás: 2.0.0
+# HACS kiadás: 2.0.1
 
 A kiadási ág kizárólag a `custom_components/nabu_macs` integrációt tartalmazza.
-A `hacs.json` `zip_release` módja a `v2.0.0` GitHub Release pontosan
+A `hacs.json` `zip_release` módja a `v2.0.1` GitHub Release pontosan
 `nabu_macs.zip` nevű mellékletét használja. A ZIP gyökerében az integráció
 fájljai állnak, köztük a `www/models/nabu-mouth-final.glb`.
 

@@ -1,5 +1,8 @@
 import { SELECTABLE_EMOTIONS } from '../shared/emotions.js';
-import { normalizedSettings,exportConfig,importConfig } from '../shared/configCodec.js';
+const codecUrl = new URL('../shared/configCodec.js', import.meta.url);
+const codecVersion = window.__NABU_MACS_VERSION__ || new URL(import.meta.url).searchParams.get('v');
+if (codecVersion) codecUrl.searchParams.set('v', codecVersion);
+const { normalizedSettings, exportConfig, importConfig } = await import(codecUrl.href);
 const definitions=[
  ['light_intensity','3D világítás',.2,3],
  ['emotion_enabled','Új érzelmi motor','check'],['emotion','Alapérzelem',Object.entries(SELECTABLE_EMOTIONS).map(([id,p])=>[id,p.label])],

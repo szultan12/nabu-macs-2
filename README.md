@@ -1,4 +1,4 @@
-# Nabu MACS 2.0.0
+# Nabu MACS 2.0.1
 
 Home Assistant integráció és Lovelace-kártya egyetlen 3D Nabu-karakterrel.
 A végleges, saját arcgeometrián finomított szájmodell 19 morph csatornát használ
@@ -10,13 +10,13 @@ A régi `sleepy` és `sleeping` beállítások `idle` érzelemre váltanak.
 
 1. A HACS/Marketplace egyéni integrációs tárolóihoz add hozzá a
    `https://github.com/szultan12/nabu-macs-2` címet **Integration** kategóriában.
-2. Telepítsd vagy frissítsd a **Nabu MACS** integrációt a `2.0.0` kiadásra.
+2. Telepítsd vagy frissítsd a **Nabu MACS** integrációt a `2.0.1` kiadásra.
 3. Indítsd újra a Home Assistantot, majd frissítsd a böngészőoldalt.
 4. Új telepítésnél add hozzá a Nabu MACS integrációt az Eszközök és szolgáltatások
    oldalon, és helyezz el egy `custom:nabu-macs-card` Lovelace-kártyát.
 
 Storage Lovelace módban az integráció regisztrálja a kártya erőforrását. YAML
-módban a modul URL-je `/nabu_macs/macs.js?v=2.0.0`. A teljes útmutató:
+módban a modul URL-je `/nabu_macs/macs.js?v=2.0.1`. A teljes útmutató:
 [INSTALL.hu.md](docs/INSTALL.hu.md).
 
 ## Funkciók és korlátok

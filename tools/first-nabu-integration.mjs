@@ -10,7 +10,7 @@ page.on('pageerror',error=>errors.push(error.message));
 try{
   await page.goto('http://127.0.0.1:8130/nabu_macs/preview.html');
   await page.evaluate(async()=>{
-    await import('/nabu_macs/macs.js');
+    await import('/nabu_macs/macs.js?v=2.0.1');
     const Card=customElements.get('nabu-macs-card');
     const card=document.createElement('nabu-macs-card');
     const editor=Card.getConfigElement();

@@ -1,15 +1,15 @@
-# Nabu MACS 2.0.0 telepítés és frissítés
+# Nabu MACS 2.0.1 telepítés és frissítés
 
 ## HACS / Marketplace egyéni tároló
 
 1. Az egyéni integrációs tárolók között add hozzá a
    `https://github.com/szultan12/nabu-macs-2` címet **Integration** kategóriában.
-2. Telepítsd vagy frissítsd a **Nabu MACS** integrációt `2.0.0` verzióra.
+2. Telepítsd vagy frissítsd a **Nabu MACS** integrációt `2.0.1` verzióra.
 3. Indítsd újra a Home Assistantot, majd frissítsd a böngészőoldalt.
 4. Új telepítéskor az Eszközök és szolgáltatások alatt add hozzá az integrációt,
    majd a dashboardhoz egy `custom:nabu-macs-card` kártyát.
 
-A HACS a `v2.0.0` GitHub Release `nabu_macs.zip` mellékletét tölti le. Ebben
+A HACS a `v2.0.1` GitHub Release `nabu_macs.zip` mellékletét tölti le. Ebben
 minden szükséges frontend fájl, a végleges GLB és a licencek megtalálhatók.
 Nem kell kézzel modellt vagy JavaScript-fájlt másolni.
 
@@ -17,7 +17,7 @@ Storage Lovelace módban a kártya erőforrását az integráció regisztrálja.
 módban modul típusú erőforrásként add hozzá:
 
 ```yaml
-url: /nabu_macs/macs.js?v=2.0.0
+url: /nabu_macs/macs.js?v=2.0.1
 type: module
 ```
 

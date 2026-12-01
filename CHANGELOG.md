@@ -1,5 +1,14 @@
 # Változásnapló
 
+## 2.0.1 – 2026-12-01
+
+- A HACS ZIP minden relatív JavaScript-importjához kiadási verzió kerül. Így a
+  Lovelace editor nem keveri az új `MacsCardEditor.js` modult egy korábbi,
+  `cleanCardConfig` export nélküli `configCodec.js` böngészőmodullal.
+- Az iframe `MacsFrontend.js` belépője is verziózott URL-ről töltődik.
+- A ZIP-ből betöltő böngészős teszt igazolja a kártya és a szerkesztő
+  regisztrációját, a 24 érzelmet, a 19 morphot és a verziózott modulkéréseket.
+
 ## 2.0.0 – 2026-12-01
 
 - Az első Nabu saját, finomított szájgeometriája a végleges GLB-ben; természetesebb
