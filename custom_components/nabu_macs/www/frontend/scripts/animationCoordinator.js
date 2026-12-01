@@ -15,17 +15,17 @@ export function createAnimationCoordinator({random=Math.random,onReaction=()=>{}
     return {
         configure(c){config={...config,...normalizeMotionConfig({...config,...c})};personality=normalizePersonalityConfig({...personality,...c});reactions.configure(personality);if(!config.speech_enabled)endSpeechTest();updateSpeechPlaying();},
         event(event){const accepted=reactions.trigger(event,baseMood);if(accepted)activity=time;return accepted;},
-        touch(){if(personality.touch_enabled){natural.wake(time);reactions.trigger({trigger:'touch'},baseMood);activity=time;}},
+        touch(){if(personality.touch_enabled){reactions.trigger({trigger:'touch'},baseMood);activity=time;}},
         setBaseMood(mood){if(baseMood!==mood){reactions.clear();reactionPose=reactionSource=reactionFrom=reactionTarget=null;}baseMood=mood;},
         media(payload){mediaPlaying=payload?.playing===true;updateSpeechPlaying();if(speech.playing)activity=time;},
         testSpeech(duration=8000){if(!config.speech_enabled)return false;endSpeechTest();speechTestActive=true;updateSpeechPlaying();onSpeechTestState(true);speechTestTimer=setTimer(()=>endSpeechTest(),Math.max(1,Math.min(8000,Number(duration)||8000)));return true;},
-        activity(){activity=time;natural.wake(time);},
+        activity(){activity=time;},
         pointer(x,y){natural.pointer(x,y,time);activity=time;},
         sample(t,base,mood){
             time=t;
             if(speech.playing)activity=time;
             const idle=config.idle_enabled&&mood==='idle'&&!speech.playing?idleMood(time-activity,config):'idle';
-            if(lastIdle==='sleeping'&&idle==='idle')natural.wake(time);lastIdle=idle;
+            lastIdle=idle;
             let pose=idle==='idle'?base:expressionAt(mixEmotion(idle),time/1000);
             const reaction=reactions.sample();onReaction(reaction);
             if(reaction){
@@ -37,9 +37,9 @@ export function createAnimationCoordinator({random=Math.random,onReaction=()=>{}
                 reactionPose=interpolatePose(reactionFrom||pose,reactionTarget||pose,reactionReturnMs?(time-reactionStarted)/reactionReturnMs:1);pose=reactionPose;
                 if(time-reactionStarted>=reactionReturnMs){reactionPose=reactionSource=reactionFrom=reactionTarget=null;}
             }
-            const n=natural.sample(time,pose,config),s=speech.sample(time,mood,config,pose);
+            const n=natural.sample(time,pose,config,{mood,speaking:speech.playing}),s=speech.sample(time,mood,config,pose);
             // Apply only the speech-specific eye/brow overlay while retaining base
-            // emotion, reaction, gaze, blinking, and head channels as independent layers.
+            // emotion, reaction, gaze, and head channels as independent layers.
             if(s.pose)pose=s.pose;
             return {...n,...s,headY:n.headY+s.headY,pose,idle,speaking:speech.playing};
         },

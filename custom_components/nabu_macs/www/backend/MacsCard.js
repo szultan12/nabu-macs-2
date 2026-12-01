@@ -306,7 +306,7 @@ export class MacsCard extends HTMLElement {
 
     _buildTurnsPayload() {
         const turns = this._pipelineTracker?.getTurns?.() || [];
-        const synthetic = this._syntheticTurns || [];
+        const synthetic = []; // Dialogue is restricted to verified Voice pipeline runs.
         const combined = [...synthetic, ...turns].sort((a, b) => {
             const ta = Date.parse(a?.ts || "") || 0;
             const tb = Date.parse(b?.ts || "") || 0;
@@ -406,10 +406,8 @@ export class MacsCard extends HTMLElement {
         }
     }
 
-    _sendMoodToIframe(mood, options = {}) {
+    _sendMoodToIframe(mood) {
         const payload = { type: "nabu_macs:mood", recipient: "frontend", mood: this._resolveMood(mood) };
-        // reset_sleep tells the iframe to reset its idle/sleep timers.
-        if (options.resetSleep) payload.reset_sleep = true;
         this._postToIframe(payload);
     }
     _sendAnimationsEnabledToIframe(enabled) {
@@ -700,8 +698,7 @@ export class MacsCard extends HTMLElement {
             // Subsequent updates: only send what changed
             if (wakewordTriggered) {
                 this._lastMood = mood;
-                // Wake-word resets the iframe's idle/sleep timers.
-                this._sendMoodToIframe(mood, { resetSleep: true });
+                this._sendMoodToIframe(mood);
             } else if (mood !== this._lastMood) {
                 this._lastMood = mood;
                 this._sendMoodToIframe(mood);

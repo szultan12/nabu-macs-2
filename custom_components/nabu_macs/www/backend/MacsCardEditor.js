@@ -1,6 +1,9 @@
+import { CHARACTERS, getCharacter } from '../shared/characterRegistry.js';
+import {VOICE_PIPELINE_ID} from './voiceScope.js';
 import { DEFAULTS } from "../shared/constants.js";
 import { getComboboxItems } from "./editorOptions.js";
 import { normalizeVisualConfig } from "../shared/visualConfig.js";
+import { cleanCardConfig } from "../shared/configCodec.js";
 
 // Resolve this backend module against this file, not against an import helper
 // in frontend/scripts (which may itself be held in an older module cache).
@@ -38,22 +41,23 @@ export class MacsCardEditor extends HTMLElement {
         if (!this.shadowRoot) this.attachShadow({ mode: "open" });
         const { satelliteItems = [], pipelineItems = [], preferred = "" } = await getComboboxItems(this._hass);
         this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${editorCssUrl}">
+          <fieldset><legend>Karakter / Character</legend><label for="nabu-character">Karakter</label><select id="nabu-character">${options(Object.values(CHARACTERS), getCharacter(this._config.character).id)}</select><p id="nabu-character-info" role="status"></p></fieldset>
           <fieldset><legend>Nabu MACS</legend>
             <label class="assist-row"><ha-switch id="assist_satellite_enabled"></ha-switch><span>React to wake word</span></label>
             <label for="assist_satellite_entity">Assist műhold</label><select id="assist_satellite_entity"><option value="">Válassz…</option>${options(satelliteItems, this._config.assist_satellite_entity)}</select>
             <label class="assist-row"><ha-switch id="assist_pipeline_enabled"></ha-switch><span>Display dialogue</span></label>
-            <label for="assist_pipeline_entity">Assist-folyamat</label><select id="assist_pipeline_entity"><option value="">Válassz…</option>${options(pipelineItems, this._config.assist_pipeline_entity || preferred)}</select>
+            <label for="assist_pipeline_entity">Assist-folyamat</label><select id="assist_pipeline_entity"><option value="">Válassz…</option>${options(pipelineItems.filter(item=>item.id===VOICE_PIPELINE_ID), this._config.assist_pipeline_entity)}</select>
             <label for="nabu-glow">Fényudvar</label><input id="nabu-glow" type="range" min="0" max="100">
             <label for="nabu-character-size">Karakter mérete</label><input id="nabu-character-size" type="range" min="60" max="120">
           </fieldset>${personalityEditorHtml}`;
         this._rendered = true;
         this._wire();
         this._sync();
-        if (!this._config.assist_pipeline_entity && preferred) this._change({ assist_pipeline_entity: preferred });
+        // No preferred-pipeline fallback: only an explicit chfgch selection is allowed.
     }
 
     _change(changes) {
-        this._config = { ...this._config, ...changes };
+        this._config = cleanCardConfig({ ...this._config, ...changes });
         this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: { ...this._config, type: "custom:nabu-macs-card" } }, bubbles: true, composed: true }));
     }
 
@@ -65,6 +69,9 @@ export class MacsCardEditor extends HTMLElement {
         for (const key of ["assist_satellite_entity", "assist_pipeline_entity"]) {
             const el = this.shadowRoot.getElementById(key); if (el) el.value = this._config[key] || "";
         }
+        const character=getCharacter(this._config.character);
+        const selector=this.shadowRoot.getElementById('nabu-character');if(selector)selector.value=character.id;
+        const info=this.shadowRoot.getElementById('nabu-character-info');if(info)info.textContent=`${character.modelPath.split('/').pop()} · ${character.capabilities.emotions} arckifejezés · ${character.warning}`;
         const visual = normalizeVisualConfig(this._config);
         const glow = this.shadowRoot.getElementById("nabu-glow"); if (glow) glow.value = visual.glow;
         const size = this.shadowRoot.getElementById("nabu-character-size"); if (size) size.value = visual.character_size;
@@ -74,6 +81,7 @@ export class MacsCardEditor extends HTMLElement {
     }
 
     _wire() {
+        this.shadowRoot.getElementById('nabu-character')?.addEventListener('change',e=>{this._change({character:getCharacter(e.currentTarget.value).id});this._sync();});
         wirePersonalityEditor(this.shadowRoot, () => this._config, next => this._change(next));
         this._onSpeechTestState ||= this._handleSpeechTestState.bind(this);
         if (!this._speechTestListenerActive) {

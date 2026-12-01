@@ -29,8 +29,9 @@ forrásmegjelölése az érintett vendored fájlban marad.
 
 ## 3D-modell és textúrák
 
-`www/models/nabu-original.glb` és `www/models/nabu-animated.glb` a felhasználó
-által biztosított Tripo-modellből származik. A modell és textúrái nem részei
+`www/models/nabu-original.glb`, `www/models/nabu-animated.glb` és a kiadási
+csomagban szereplő `www/models/nabu-mouth-final.glb` a felhasználó által
+biztosított első Nabu-modellből származik. A modell és textúrái nem részei
 automatikusan sem a Nabu saját MIT-, sem a MACS CC-licencének. Nyilvános
 terjesztési engedélyük nincs itt igazolva; ezt a modelljogosulttal külön kell
 tisztázni. A forráskód licencelése nem ruház át modellszerzői jogot.

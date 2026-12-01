@@ -6,7 +6,7 @@ set_mood:
       required: true
       selector:
         select:
-          options: [bored, confused, happy, idle, listening, sad, sleeping, surprised, thinking, angry, furious, grumpy, sassy, annoyed, curious, shocked, scared, embarrassed, love, excited, proud, suspicious, sleepy, laughing, troll, worried]
+          options: [bored, confused, happy, idle, listening, sad, surprised, thinking, angry, furious, grumpy, sassy, annoyed, curious, shocked, scared, embarrassed, love, excited, proud, suspicious, laughing, troll, worried]
 set_animations_enabled:
   name: Set animations enabled
   description: Enable or pause the Nabu avatar animations.

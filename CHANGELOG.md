@@ -1,5 +1,17 @@
 # Változásnapló
 
+## 2.0.0 – 2026-12-01
+
+- Az első Nabu saját, finomított szájgeometriája a végleges GLB-ben; természetesebb
+  állkapocsnyitás, ajak- és szájzugmozgás beszéd és érzelmek közben.
+- Az automatikus alvás, időzített szemlehunyás és automatikus pislogás aktív
+  útvonalai eltávolítva. A szemzáró morphok futás közben nulla értéken maradnak.
+- Egyetlen választható Nabu-karakter és 24 választható érzelem. A régi `sleepy`
+  és `sleeping` beállítások `idle` állapotra váltanak.
+- A Lovelace-kártya és szerkesztő, Assist, Personality, beszéd és régi
+  konfigurációk az egykarakteres modellhez igazítva.
+- A HACS ZIP kizárólag a futáshoz szükséges végleges Nabu GLB-t tartalmazza.
+
 ## 2.0.0-dev.18
 
 - Explicit Lovelace-érzelem egységes elsőbbsége init/config/mood üzenetekben.

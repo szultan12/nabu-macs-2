@@ -9,9 +9,9 @@ MACS_DEVICE = DeviceInfo(
     model="Nabu MACS 2.0",
 )
 MOODS = (
-    "bored", "confused", "happy", "idle", "listening", "sad", "sleeping", "surprised", "thinking",
+    "bored", "confused", "happy", "idle", "listening", "sad", "surprised", "thinking",
     "angry", "furious", "grumpy", "sassy", "annoyed", "curious", "shocked", "scared", "embarrassed",
-    "love", "excited", "proud", "suspicious", "sleepy", "laughing", "troll", "worried",
+    "love", "excited", "proud", "suspicious", "laughing", "troll", "worried",
 )
 SERVICE_SET_MOOD = "set_mood"
 ATTR_MOOD = "mood"

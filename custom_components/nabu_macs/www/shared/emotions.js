@@ -1,4 +1,4 @@
-// Numeric pose channels shared by the 26 GLB avatar emotion mappings.
+// Numeric pose channels. The two legacy sleep poses stay internal for compatibility.
 const columns = ['eyeL','eyeR','browL','browR','browY','curve','open','width','asym','tilt','energy','speed','gazeX','gazeY','blink','hue'];
 const rows = {
  idle: ['Nyugodt',1,1,0,0,0,10,0,100,0,0,.12,.7,0,0,5,0],
@@ -29,9 +29,11 @@ const rows = {
  worried: ['Aggódó',.9,.8,-26,22,-5,-22,7,85,-5,6,.25,1.3,-6,8,3.5,35],
 };
 export const EMOTIONS = Object.freeze(Object.fromEntries(Object.entries(rows).map(([id, [label, ...values]]) => [id, Object.freeze({ label, ...Object.fromEntries(columns.map((key,i) => [key,values[i]])) })])));
-export const MOODS = Object.freeze(Object.keys(EMOTIONS));
+// Keep the complete legacy catalog for shared consumers, but do not offer sleep poses to Nabu.
+export const MOODS = Object.freeze(Object.keys(EMOTIONS).filter(id=>id!=='sleepy'&&id!=='sleeping'));
+export const SELECTABLE_EMOTIONS = Object.freeze(Object.fromEntries(MOODS.map(id=>[id,EMOTIONS[id]])));
 export const CHANNELS = Object.freeze(columns);
-export const normalizeMood = value => typeof value === 'string' && Object.hasOwn(EMOTIONS, value.trim().toLowerCase()) ? value.trim().toLowerCase() : 'idle';
+export const normalizeMood = value => typeof value === 'string' && MOODS.includes(value.trim().toLowerCase()) ? value.trim().toLowerCase() : 'idle';
 export function bounded(value, fallback, min, max) {
     if (!['number','string'].includes(typeof value) || (typeof value === 'string' && !value.trim())) return fallback;
     const n = Number(value); return Number.isFinite(n) ? Math.min(max, Math.max(min,n)) : fallback;

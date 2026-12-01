@@ -1,3 +1,4 @@
+import {voiceScopeMatches,verifiedVoiceRun} from './voiceScope.js';
 /** Assist debug history with lifecycle-scoped subscriptions and serialized reads. */
 import { CONVERSATION_ENTITY_ID } from '../shared/constants.js';
 import { normalizeMaxTurns } from '../shared/config.js';
@@ -83,7 +84,7 @@ export class AssistPipelineTracker {
     }
 
     getTurns() { return this._turns.slice(); }
-    pipelineEnabled() { return !this._disposed && this._enabled && !!this._pipelineId; }
+    pipelineEnabled() { return !this._disposed && this._enabled && voiceScopeMatches(this._pipelineId,this._satelliteId); }
     _notify() { if (this._onTurns) this._onTurns(this.getTurns()); }
     clearTurns() { this._turns = []; this._notify(); }
 
@@ -148,7 +149,7 @@ export class AssistPipelineTracker {
             if (!valid()) return;
             const runs = listed?.pipeline_runs;
             const newest = Array.isArray(runs) ? runs[runs.length - 1] : null;
-            if (!newest?.pipeline_run_id) return;
+            if (!newest?.pipeline_run_id) { this.clearTurns(); return; }
             const runId = newest.pipeline_run_id;
             // Serialize snapshots: an older slow reply cannot overwrite a newer one.
             const read = async (attempt) => {
@@ -156,14 +157,14 @@ export class AssistPipelineTracker {
                 try {
                     const got = await hass.callWS({ type: 'assist_pipeline/pipeline_debug/get', pipeline_id: pid, pipeline_run_id: runId });
                     if (!valid()) return;
-                    if (Array.isArray(got?.events)) {
+                    if (verifiedVoiceRun(got?.events)) {
                         const parsed = { ...this.extract(got.events), runId };
                         if (!parsed.ts) parsed.ts = newest.timestamp || '';
                         if (parsed.heard || parsed.reply || parsed.error) {
                             this.upsertTurn(parsed);
                             this._notify();
                         }
-                    }
+                    } else { this.clearTurns(); }
                 } catch (_) {
                     if (valid()) debug('warn', 'Assist debug run read failed; a later attempt may retry.');
                     // A failed read must not mark a run as permanently seen.

@@ -3,7 +3,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-const root = path.resolve(fileURLToPath(new URL('../custom_components/nabu_macs/www/', import.meta.url)));
+const root = path.resolve(process.env.NABU_WWW_ROOT || fileURLToPath(new URL('../custom_components/nabu_macs/www/', import.meta.url)));
 const mime = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg' };
 http.createServer(async (req, res) => {
     try {

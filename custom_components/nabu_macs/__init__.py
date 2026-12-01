@@ -100,6 +100,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     async def handle_set_mood(call: ServiceCall) -> None:
         mood = str(call.data.get(ATTR_MOOD, "")).strip().lower()
+        if mood in ("sleepy", "sleeping"):
+            mood = "idle"
         if mood not in MOODS:
             raise vol.Invalid(f"Invalid mood '{mood}'. Must be one of: {', '.join(MOODS)}")
 
@@ -205,7 +207,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             DOMAIN,
             SERVICE_SET_MOOD,
             handle_set_mood,
-            schema=vol.Schema({vol.Required(ATTR_MOOD): vol.In(MOODS)}),
+            schema=vol.Schema({vol.Required(ATTR_MOOD): vol.In((*MOODS, "sleepy", "sleeping"))}),
         )
 
 

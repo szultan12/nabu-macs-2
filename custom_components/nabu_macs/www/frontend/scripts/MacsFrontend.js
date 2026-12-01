@@ -12,13 +12,14 @@ const debug = createDebugger(import.meta.url);
 const { MOODS } = await importWithVersion("../../shared/emotions.js");
 
 let emotionDebug=false, lastEmotionTrace=-Infinity;
-let paused = false, disposed = false, readySent = false;
+let paused = false, disposed = false, readySent = false, visible = true;
 const poster = new MessagePoster({sender:"frontend", recipient:"backend", getRecipientWindow:()=>window.parent, getTargetOrigin:()=>window.location.origin});
 const avatar = createAvatar3D();
 const notification = createNotificationFx();
 let coordinator = createAnimationCoordinator({onReaction:item=>notification.reaction(item),onSpeechTestState:active=>poster.post({type:"nabu_macs:speech_test_state",recipient:"backend",active})});
-const emotion = createEmotionController({onPose:(p,o,m)=>{avatar.sample(p,o,m);if(emotionDebug && performance.now()-lastEmotionTrace>=1000){lastEmotionTrace=performance.now();console.info('[Nabu emotion] rendered',emotionSnapshot());}},onDiagnostics:stats=>poster.post({type:"nabu_macs:diagnostics",recipient:"backend",...stats,...coordinator?.getState()})});
+const emotion = createEmotionController({onPose:(p,o,m)=>{avatar.sample(p,o,m);if(emotionDebug && performance.now()-lastEmotionTrace>=1000){lastEmotionTrace=performance.now();console.info('[Nabu emotion] rendered',emotionSnapshot());}},onDiagnostics:stats=>poster.post({type:"nabu_macs:diagnostics",recipient:"backend",...stats,avatar:avatar.getEmotionSnapshot(),...coordinator?.getState()})});
 emotion.setLayer?.((time,pose,mood)=>coordinator.sample(time,pose,mood));
+const syncPause=()=>emotion.setPaused(paused||document.hidden||!visible);
 const moodFx = createMoodFx({onMoodChange:mood=>{emotion.setMood(mood);coordinator.setBaseMood(mood);}});
 
 function emotionSnapshot() {
@@ -32,7 +33,6 @@ function applyConfig(config={}) {
     else delete window.nabuEmotionSnapshot;
     emotion.configure(config); coordinator.configure(config); notification.configure(config); avatar.configure(config);
     if (typeof config.emotion === "string") moodFx.setBaseMood(config.emotion);
-    if (typeof config.assist_satellite_enabled !== "undefined") moodFx.setIdleSequenceEnabled(!!config.assist_satellite_enabled && !config.idle_enabled);
     if (typeof config.debug_mode !== "undefined") setDebugOverride(config.debug_mode, debug);
 }
 function handleMessage(payload) {
@@ -51,7 +51,7 @@ function handleMessage(payload) {
       case "nabu_macs:init":
         applyConfig(payload.config); coordinator.media(payload.media);
         if (payload.mood) moodFx.setBaseMood(payload.mood);
-        if (typeof payload.animations_enabled === "boolean") { paused=!payload.animations_enabled; emotion.setPaused(paused); }
+        if (typeof payload.animations_enabled === "boolean") { paused=!payload.animations_enabled; syncPause(); }
         poster.post({type:"nabu_macs:init_ack",recipient:"backend"}); return;
       case "nabu_macs:config": applyConfig(payload); return;
       case "nabu_macs:media": coordinator.media(payload); return;
@@ -59,15 +59,17 @@ function handleMessage(payload) {
       case "nabu_macs:activity": coordinator.activity(); return;
       case "nabu_macs:reaction": coordinator.event(payload); return;
       case "nabu_macs:subtitle": notification.subtitle(payload.text); return;
-      case "nabu_macs:mood": moodFx.setBaseMood(payload.mood||"idle"); if(payload.reset_sleep) coordinator.activity(); return;
+      case "nabu_macs:mood": moodFx.setBaseMood(payload.mood||"idle"); return;
       case "nabu_macs:turns": coordinator.activity(); return;
-      case "nabu_macs:animations_enabled": paused=!payload.enabled; emotion.setPaused(paused); return;
+      case "nabu_macs:animations_enabled": paused=!payload.enabled; syncPause(); return;
       default: return;
     }
 }
 const listener = new MessageListener({recipient:"frontend",getExpectedSource:()=>window.parent,getExpectedOrigin:()=>window.location.origin,allowNullOrigin:true,onMessage:handleMessage});
-document.addEventListener?.("visibilitychange",()=>emotion.setPaused(paused||document.hidden));
-window.addEventListener("pagehide",event=>{if(event.persisted)return;disposed=true;listener.stop();emotion.dispose();coordinator.dispose();notification.dispose();avatar.dispose();moodFx.dispose?.();});
+document.addEventListener?.("visibilitychange",syncPause);
+const visibilityObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);syncPause();}):null;
+if(document.querySelector('.stage'))visibilityObserver?.observe(document.querySelector('.stage'));
+window.addEventListener("pagehide",event=>{if(event.persisted)return;disposed=true;visibilityObserver?.disconnect();document.removeEventListener('visibilitychange',syncPause);listener.stop();emotion.dispose();coordinator.dispose();notification.dispose();avatar.dispose();moodFx.dispose?.();});
 window.addEventListener("pointermove",event=>coordinator.pointer((event.clientX/window.innerWidth-.5)*2,(event.clientY/window.innerHeight-.5)*2),{passive:true});
 window.addEventListener("pointerdown",()=>coordinator.activity(),{passive:true});
 document.querySelector(".stage")?.addEventListener("pointerup",()=>coordinator.touch(),{passive:true});

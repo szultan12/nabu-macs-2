@@ -1,13 +1,13 @@
-import { EMOTIONS } from '../shared/emotions.js';
+import { SELECTABLE_EMOTIONS } from '../shared/emotions.js';
 import { normalizedSettings,exportConfig,importConfig } from '../shared/configCodec.js';
 const definitions=[
  ['light_intensity','3D világítás',.2,3],
- ['emotion_enabled','Új érzelmi motor','check'],['emotion','Alapérzelem',Object.entries(EMOTIONS).map(([id,p])=>[id,p.label])],
+ ['emotion_enabled','Új érzelmi motor','check'],['emotion','Alapérzelem',Object.entries(SELECTABLE_EMOTIONS).map(([id,p])=>[id,p.label])],
  ['emotion_intensity','Érzelmi intenzitás',0,100],['transition_ms','Átmenet (ms)',0,3000],
  ['speech_enabled','Beszédanimáció','check'],['speech_media_player','Médialejátszó entitás','text'],['speech_style','Beszédstílus',['auto','normal','excited','grumpy'].map(x=>[x,x])],['speech_speed','Beszédsebesség',.4,2],
- ['natural_motion_enabled','Természetes mozgás','check'],['blink_enabled','Pislogás','check'],['gaze_enabled','Szemmozgás','check'],['head_enabled','Fejmozgás','check'],
- ['blink_interval','Pislogási időköz (mp)',2,15],['gaze_intensity','Szemmozgás intenzitása',0,2],['head_intensity','Fejmozgás intenzitása',0,2],['animation_speed','Animációsebesség',.25,2],
- ['idle_enabled','Automatikus tétlenség','check'],['idle_bored_seconds','Unatkozás (mp)',5,3600],['idle_sleepy_seconds','Álmosság (mp)',10,7200],['idle_sleep_seconds','Alvás (mp)',15,10800],
+ ['natural_motion_enabled','Természetes mozgás','check'],['breathing_enabled','Finom légzés','check'],['gaze_enabled','Szemmozgás','check'],['head_enabled','Fejmozgás','check'],
+ ['gaze_intensity','Szemmozgás intenzitása',0,2],['head_intensity','Fejmozgás intenzitása',0,2],['animation_speed','Animációsebesség',.25,2],
+ ['idle_enabled','Automatikus tétlenség','check'],['idle_bored_seconds','Unatkozás (mp)',5,3600],
  ['personality_enabled','Automatikus reakciók','check'],['reaction_override_manual','Kézi hangulat felülírható','check'],['notifications_enabled','Értesítések','check'],['subtitles_enabled','Beszédfeliratok','check'],['subtitle_seconds','Felirat időtartama',1,30],['touch_enabled','Érintési reakciók','check'],
  ['animation_fps','Animációs FPS',[[30,'30 FPS – energiatakarékos'],[60,'60 FPS – folyamatosabb']]],['quality','Animációminőség',[['low','Takarékos'],['balanced','Kiegyensúlyozott'],['high','Magas']]],['reduced_motion','Csökkentett mozgás','check'],['diagnostics_enabled','Teljesítménydiagnosztika','check'],
 ];
@@ -41,7 +41,7 @@ function renderReactionRules(root,rules){
             if(type==='select')for(const [value,name] of options){const option=doc.createElement('option');option.value=value;option.textContent=name;input.append(option);}
             input.value=type==='select'?(rule[key]||'idle'):String(['entity_id','domain','service'].includes(key)?(rule.match?.[key]||''):(rule[key]??''));wrap.append(input);row.append(wrap);};
         addField('Esemény','event_type','select',eventOptions);addField('Entitásazonosító','entity_id');addField('HA szolgáltatás tartománya','domain');addField('HA szolgáltatás neve','service');addField('Erről az állapotról','from_state');addField('Erre az állapotra','to_state');
-        addField('Érzelem','mood','select',Object.entries(EMOTIONS).map(([id,p])=>[id,p.label]));
+        addField('Érzelem','mood','select',Object.entries(SELECTABLE_EMOTIONS).map(([id,p])=>[id,p.label]));
         addField('Prioritás (0–100)','priority','number');addField('Késleltetés (mp)','delay','number');addField('Reakció (mp)','duration','number');addField('Átmenet (ms)','transition_ms','number');addField('Cooldown (mp)','cooldown','number');addField('Vizuális felirat','text','text');
         const save=doc.createElement('button');save.type='button';save.textContent='Szabály mentése';save.dataset.save=String(index);row.append(save);
         const remove=doc.createElement('button');remove.type='button';remove.textContent='Eltávolítás';remove.dataset.remove=String(index);row.append(remove);host.append(row);
